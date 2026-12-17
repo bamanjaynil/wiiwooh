@@ -1,14 +1,15 @@
 import { useEffect, useState } from "react";
 import { io } from "socket.io-client";
 import { EVENTS, type Ack, type RoomStatePayload } from "@wiiwooh/shared";
+import type { PlayerColor } from "../theme/playerColors";
 
-export type SlotPlayer = { id: string; name: string; color: string; ready: boolean };
+export type SlotPlayer = { id: string; name: string; color: PlayerColor; ready: boolean };
 
 const HOST_TOKEN_KEY = "wiiwooh:hostToken";
 const MOCK = new URLSearchParams(location.search).has("mock");
 const MOCK_PLAYERS: SlotPlayer[] = [
-  { id: "1", name: "Aviral", color: "#7C8CFF", ready: true },
-  { id: "2", name: "Riya", color: "#F2A65A", ready: false },
+  { id: "1", name: "Aviral", color: "sky", ready: true },
+  { id: "2", name: "Riya", color: "orange", ready: false },
 ];
 
 type CreateAck = Ack<{ code: string; hostToken: string }>;
@@ -58,6 +59,7 @@ useEffect(() => {
     };
   }, []);
 
-  const joinUrl = ip && code ? `https://${ip}:${location.port}/play?room=${code}` : null;
+  const port = location.port ? `:${location.port}` : "";
+  const joinUrl = ip && code ? `${location.protocol}//${ip}${port}/play?room=${code}` : null;
   return { code, joinUrl, players, error };
 }
